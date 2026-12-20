@@ -131,3 +131,7 @@ build/                     downloads, models and generated files (not in git)
   Metal. The design targets dedicated GPU servers, which is the untested variant.
 - No updates, monitoring, authentication or multi-model handling.
 - The model is always the first `.gguf` file found in `build/models/`.
+
+## License
+
+[MIT](LICENSE)
