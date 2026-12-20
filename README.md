@@ -61,10 +61,36 @@ curl http://127.0.0.1:8090/v1/chat/completions -H 'Content-Type: application/jso
   -d '{"messages":[{"role":"user","content":"Hello"}]}'
 ```
 
-Opening the same URL in a browser shows a small chat page (`ui/index.html`) with streaming
-answers and Markdown rendering, drawn with WebGPU. It has been tested in Chrome only.
-
 The API has no authentication. It listens on the loopback interface only.
+
+### Chat page (WebGPU)
+
+Opening `http://127.0.0.1:8090/` in a browser shows a minimal chat page. It is one
+self-contained file, `ui/index.html`, with no dependency and no build step.
+
+Using it:
+
+- Type a message and press Enter. The answer is streamed token by token, and the whole
+  conversation is sent with each message, so the model keeps the context.
+- Escape stops the answer being generated.
+- A prompt after `#` in the URL is sent on load: `http://127.0.0.1:8090/#Hello`.
+- The conversation lives in the page only: reloading clears it.
+
+How it is drawn:
+
+- The browser lays the conversation out as ordinary DOM text, made transparent. This is
+  what makes the text selectable and copyable, and what handles wrapping and scrolling.
+- Whenever something changes, each word is redrawn at the position the browser gave it
+  on an offscreen 2D canvas, which is uploaded as a texture.
+- A WebGPU fragment shader composites that texture over the background: a dark gradient,
+  a glow that pulses while the model answers, and a fade at the top edge.
+- Without WebGPU, the DOM text is simply made visible, so the page still works.
+
+Markdown in answers is rendered by a small parser written in the page: headings, bold,
+italic, strikethrough, inline and fenced code, nested lists, block quotes, rules and
+`http(s)` links. Tables and raw HTML are not supported.
+
+The page has been tested in Chrome only, and its few interface strings are in French.
 
 ### Settings
 
